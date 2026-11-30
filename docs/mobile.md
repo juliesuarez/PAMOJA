@@ -1,6 +1,6 @@
 # Mobile
 
-Status: Draft 0.2. Last updated: 2026-11-30. The phone experience is the main experience for fans. Rules for all screens: [ui-rules.md](ui-rules.md).
+Status: Implemented demo 0.3. Last updated: 2026-11-30. The phone experience is the main experience for fans. Rules for all screens: [ui-rules.md](ui-rules.md).
 
 ## 1. What the mobile app is, and why this approach
 
@@ -43,8 +43,8 @@ In v2, a fan signs in with a phone code, which links tickets to the person acros
 | --- | --- |
 | First visit, online | App shell, fonts and the offline page are cached |
 | Later visit, offline | App opens. Register form and My tickets work. A banner says "You are offline. Changes are saved on this phone." |
-| Register while offline | Saved on the device. Shown as "Saved on this phone". In a real build it syncs when online (queue with retry) |
-| Organizer screens offline | Read what is already loaded. Sending a broadcast is disabled with a clear message |
+| Register while offline | Saved in this browser. A real build needs a server sync queue |
+| Organizer screens offline | Cached screens show local fake data; broadcast actions remain demo-only and do not send anything externally |
 | Not cached page while offline | Shows the offline page with a link back to My tickets |
 | Cache update | New version is fetched in the background. A "Reload for the latest version" notice appears. No silent reloads during a form |
 
@@ -64,7 +64,7 @@ Not used in v1: camera or QR scanning, geolocation, push notifications, contacts
 
 ## 6. Notifications
 
-None in v1. Incoming broadcasts show inside the app (toast and a message list) in split-screen demo mode. In a real build, delivery is by SMS or WhatsApp. Web push could be a later extra for installed users.
+None in v1. Incoming broadcasts show in the in-app message list in split-screen demo mode. In a real build, delivery is by SMS or WhatsApp. Web push could be a later extra for installed users.
 
 ## 7. Mobile screens and gestures
 
@@ -116,7 +116,7 @@ Gestures: tap, scroll, back. No swipe-only actions, no long press, no pinch need
 
 ## 11. Code structure
 
-Same repo and same code as the web app. Mobile behavior comes from responsive CSS, the manifest, the service worker (`src/app/sw.ts`) and a few components: `InstallPrompt`, `OfflineBanner`, `BottomTabs`. No separate mobile folder.
+Same repo and same code as the web app. Mobile behavior comes from responsive CSS, the manifest, the service worker (`public/sw.js`) and responsive navigation and banners in `AppShell`. No separate mobile folder.
 
 ## 12. Development and testing
 

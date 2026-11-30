@@ -4,7 +4,7 @@ PAMOJA Fan Register is a demo-only PWA where fans at AFCON 2027 matches in Kenya
 
 It is an independent prototype. It is not an official CAF or AFCON 2027 tool. In v1 nothing is sent anywhere: all data is fake and stays in the browser.
 
-Status: Draft 0.2. Last updated: 2026-11-30.
+Status: Implemented demo 0.3. Last updated: 2026-11-30.
 
 ## What is in this folder
 
@@ -25,6 +25,7 @@ Status: Draft 0.2. Last updated: 2026-11-30.
 | [ui-registry.md](ui-registry.md) | Which UI components exist, and what are their props and states? |
 | [mobile.md](mobile.md) | How does the phone experience work (PWA, offline, install)? |
 | [progress-tracker.md](progress-tracker.md) | Where are we right now? |
+| [demo-script.md](demo-script.md) | How do I run a fake-data pitch? |
 
 ## Reading order
 

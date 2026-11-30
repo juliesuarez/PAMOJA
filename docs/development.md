@@ -1,6 +1,6 @@
 # Development
 
-Status: Draft 0.2. Last updated: 2026-11-30. Commands below exist only after task P0-01 and P0-02 are done.
+Status: Implemented demo 0.3. Last updated: 2026-11-30. Commands below run in the current repository.
 
 ## Required tools
 
@@ -20,7 +20,6 @@ git clone https://github.com/juliesuarez/PAMOJA.git
 cd PAMOJA
 corepack enable
 pnpm install
-cp .env.example .env.local
 pnpm seed:generate
 pnpm dev
 ```
@@ -29,7 +28,7 @@ Open http://localhost:3000.
 
 ## Workspace layout
 
-Single app. See [project-structure.md](project-structure.md). The reference prototype is `prototype/index.html` (at the repo root until P0-01). It needs no build: open the file in a browser. Its fonts load from Google Fonts, so it needs a network connection.
+Single app. See [project-structure.md](project-structure.md). The reference prototype is `prototype/index.html`; the root copy keeps the existing GitHub Pages demo live. It needs no build: open the file in a browser. Its fonts load from Google Fonts, so it needs a network connection.
 
 ## Dev mode
 
@@ -42,10 +41,7 @@ Single app. See [project-structure.md](project-structure.md). The reference prot
 
 | Name | Example | Meaning |
 | --- | --- | --- |
-| `NEXT_PUBLIC_DEMO_MODE` | `true` | Shows the demo banner and uses fake login |
-| `NEXT_PUBLIC_DEMO_OTP` | `123456` | The hint shown on the phone code step |
 | `NEXT_PUBLIC_TOURNAMENT_END_DATE` | `2027-07-17` | Used for the retention clock. Confirm with CAF |
-| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` | Used in the manifest and metadata |
 
 All of these are visible in the browser. There are no secrets in v1.
 
@@ -84,7 +80,7 @@ All of these are visible in the browser. There are no secrets in v1.
 - E2E tests start from a fresh browser context and a known seed.
 - To test offline: DevTools, Network tab, choose Offline, reload a page you already visited.
 - To test a weak network: choose Slow 4G in DevTools and use a mid-range mobile profile.
-- To test split-screen: open `/demo`, sign in on both sides, send a broadcast.
+- To test split-screen: open `/demo`; the same-origin fan and organizer frames use fixed demo roles.
 
 ## Production builds
 
@@ -97,7 +93,7 @@ Test the service worker and install prompt here, not in dev. Run Lighthouse in a
 
 ## Targets
 
-- Hosting: Vercel (free tier). Static output, no server functions in v1. The GitHub Pages demo keeps serving the prototype until the rebuild is deployed. {{TODO: how the Pages demo stays up after `index.html` moves to `prototype/`}}
+- Hosting target: Vercel with a Next.js server build because root `middleware.ts` sets response headers. The root `index.html` keeps the GitHub Pages prototype available until deployment. This app cannot use a static export while middleware is required.
 - Browsers: current and previous version of Chrome, Edge, Firefox, Safari (including iOS Safari), and Samsung Internet.
 - Devices: mid-range Android phones first. Minimum width 360 px.
 

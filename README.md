@@ -1,29 +1,29 @@
 # PAMOJA Fan Register
 
-A prototype that helps AFCON 2027 match organizers reach fans if something happens at a stadium.
+An independent demo PWA for AFCON 2027 match-day fan registration and safety messages. It uses only fake data in the visitor's browser. It is not an official CAF or AFCON tool and sends no real SMS.
 
-**Live demo:** https://juliesuarez.github.io/PAMOJA/
+Fans can register a ticket, complete a demo phone-code step, view and delete their tickets, check in as safe, or ask for help. Organizers can view scoped, masked registrations, search and reveal a number with an audit entry, export CSV, send simulated broadcasts, and manage incidents. Admins can manage demo entities, inspect audit entries, reset data, and simulate retention purge. The app supports English and Swahili, light and dark themes, offline loading, and a split-screen pitch mode.
 
-## What it does
+## Run locally
 
-**For fans:** choose the stadium, match date and your country, enter your ticket code and phone number, and agree to be contacted.
-- Ticket codes are checked for format and can't be registered twice.
-- Phone numbers are stored in international format (for example +256 712 345 678).
+Use Node 24 and pnpm 12 (see `.nvmrc` and `packageManager` in `package.json`).
 
-**For organizers:**
-- Totals by stadium and by fan country.
-- Search by ticket code or the last digits of a phone number.
-- Phone numbers stay hidden until an organizer chooses to show one.
-- Export the register as a CSV file.
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-## Demo mode
+For production behavior, including the service worker and security headers:
 
-This version saves registrations **only in the visitor's own browser**. Nothing is sent to a server, and each person sees only what they entered. A match-day version would need a shared online database.
+```bash
+pnpm build
+pnpm start
+```
 
-## Data protection
+`pnpm check` runs type, lint, unit, unused-code, duplicate-code, copy, docs, contrast and build checks. `pnpm test:e2e` runs the browser suite separately.
 
-The consent text references Kenya's Data Protection Act 2019, Tanzania's Personal Data Protection Act 2022 and Uganda's Data Protection and Privacy Act 2019. Phone numbers are for safety contact only and are meant to be deleted 30 days after the tournament.
+## Documentation and existing prototype
 
-## Status
+Start with [docs/README.md](docs/README.md), then [docs/progress-tracker.md](docs/progress-tracker.md). The existing [GitHub Pages prototype](https://juliesuarez.github.io/PAMOJA/) continues to use the root `index.html`; `prototype/index.html` is its preserved source copy. The new Next.js app needs server-capable hosting because root `middleware.ts` sets the security headers. It has not been published.
 
-Independent prototype, not an official CAF or AFCON 2027 tool. The stadium list and ticket code format are placeholders until the organizers confirm them.
+Before entering real data, complete the production gate in [docs/security.md](docs/security.md). Demo roles and browser storage do not provide real access control.

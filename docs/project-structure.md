@@ -1,200 +1,88 @@
 # Project structure
 
-Status: Draft 0.2. Last updated: 2026-11-30. Nothing below exists until its build task is done (see [build-plan.md](build-plan.md)). Today the repo holds `LICENSE`, `README.md`, `index.html` and `docs/`. `index.html` moves to `prototype/index.html` at P0-01.
+Status: Implemented 0.3. Last updated: 2026-11-30.
 
-## Rules for keeping this file true
+The Next.js application is in `src/`. The root `middleware.ts` sets security headers. The root `index.html` and `prototype/index.html` preserve the existing GitHub Pages prototype while the new app awaits deployment. `pnpm-lock.yaml` and `src/data/seed.json` are generated and committed; `.next/`, coverage and browser reports are ignored.
 
-1. Every file or folder that is added, moved or deleted updates this file in the same change.
-2. Every file has a one-line purpose. If you cannot write one, the file does not belong.
-3. CI check Q-04 compares this tree to the repo and fails on a mismatch.
-4. Generated files are marked `(generated)`. Do not edit them by hand.
+Core modules: `src/features/` holds browser-only domain rules, `src/lib/store/` validates and persists fake data, `src/data/seed.ts` produces the deterministic JSON loaded at startup, and `src/components/` holds the shared UI. Role layouts are demo guards and do not provide server-side authorization. See [architecture.md](architecture.md) and [security.md](security.md).
 
-## Repo root
+## File inventory
 
-```
-pamoja/
-  docs/                      The 15 docs described in README.md
-  prototype/                 index.html, the reference prototype (read-only)
-  public/                    Static files served as is
-  scripts/                   Developer scripts (not shipped to the browser)
-  src/                       All app code
-  tests/                     End to end tests
-  .github/                   CI and pull request template
-  LICENSE                    License text
-  README.md                  Project readme
-  .env.example               Fake example values for env variables
-  .gitignore                 Ignored files
-  .nvmrc                     Node version
-  eslint.config.mjs          Lint rules
-  knip.json                  Unused code check settings
-  .jscpd.json                Duplicate code check settings
-  next.config.ts             Next.js config and security headers
-  package.json               Scripts and dependencies
-  playwright.config.ts       End to end test config
-  pnpm-lock.yaml (generated) Locked dependency versions
-  postcss.config.mjs         Tailwind via PostCSS
-  tsconfig.json              TypeScript strict config
-  vitest.config.ts           Unit test config
-```
+The docs check compares this table with every file under `src/`, `scripts/`, `public/`, `tests/` and `.github/`.
 
-## public/
-
-```
-public/
-  manifest.webmanifest       PWA name, colors, icons
-  icons/
-    icon-192.png             Home screen icon
-    icon-512.png             Large icon
-    icon-maskable-512.png    Icon safe for round masks
-```
-
-## scripts/
-
-```
-scripts/
-  generate-seed.ts           Builds src/data/seed.json from a fixed random seed
-  lint-copy.ts               Finds banned words and em dashes in src/ and docs/
-  check-docs.ts              Checks doc links and this file against the repo
-  check-contrast.ts          Checks token color pairs against contrast rules
-```
-
-## src/app/ (routes)
-
-```
-src/app/
-  layout.tsx                 Root layout, fonts, theme, demo banner
-  globals.css                Tailwind import and design token variables
-  page.tsx                   Landing page with role chooser
-  sw.ts                      Service worker source
-  offline/page.tsx           Page shown when offline and not cached
-  (fan)/
-    register/page.tsx        Ticket registration form
-    tickets/page.tsx         My tickets list
-    tickets/[id]/page.tsx    One ticket with safety actions
-    settings/page.tsx        Language and delete my data
-  org/
-    layout.tsx               Org role guard and org navigation
-    page.tsx                 Dashboard
-    fans/page.tsx            Fan list, search and export
-    broadcasts/page.tsx      Compose and history
-    incidents/page.tsx       Incident list
-    audit/page.tsx           Own organization audit entries
-  admin/
-    layout.tsx               Admin role guard and navigation
-    page.tsx                 Admin overview
-    organizations/page.tsx   Organizations table
-    stadiums/page.tsx        Stadiums table
-    matches/page.tsx         Matches table
-    users/page.tsx           Demo users table
-    audit/page.tsx           Full audit log
-    retention/page.tsx       Retention clock and purge simulation
-  demo/page.tsx              Split-screen demo mode
-```
-
-## src/components/
-
-```
-src/components/
-  ui/                        Generic pieces (button, input, dialog, table, toast ...)
-  fan/                       Fan screens' pieces (ticket form, ticket card, safety actions)
-  org/                       Organizer pieces (stat tiles, fan table, broadcast composer)
-  admin/                     Admin pieces (entity table, audit table, retention card)
-  shell/                     App shell, navigation (bottom tabs, rail, sidebar), theme switch, role switcher, demo banner, install prompt
-```
-
-The full list of components and their props is in [ui-registry.md](ui-registry.md).
-
-## src/features/
-
-```
-src/features/
-  registration/              service.ts, schema.ts, hooks.ts, registration.test.ts
-  search/                    service.ts, hooks.ts, search.test.ts
-  reveal/                    service.ts, hooks.ts, reveal.test.ts
-  export/                    service.ts, export.test.ts
-  broadcast/                 service.ts, schema.ts, templates.ts, hooks.ts, broadcast.test.ts
-  incident/                  service.ts, schema.ts, hooks.ts, incident.test.ts
-  audit/                     service.ts, hooks.ts, audit.test.ts
-  retention/                 service.ts, retention.test.ts
-  admin/                     service.ts, schema.ts, hooks.ts, admin.test.ts
-  demo/                      steps.ts, hooks.ts
-```
-
-## src/lib/
-
-```
-src/lib/
-  store/
-    types.ts                 DataStore interface
-    local-store.ts           localStorage implementation
-    memory-store.ts          In-memory implementation for tests
-    seed-loader.ts           Loads and validates seed data
-  session.ts                 Demo login and current role
-  bus.ts                     BroadcastChannel event bus with fallback
-  i18n.ts                    Language choice and text lookup
-  theme.ts                   Theme choice (System, Light, Dark) and before-paint script
-  export.ts                  CSV builder and cell safety
-  privacy.ts                 Phone masking, ticket code normalizing, retention dates
-  result.ts                  Result type helpers
-```
-
-## src/other
-
-```
-src/data/seed.json (generated)  Fake users, orgs, stadiums, matches, registrations
-src/i18n/en.json                English text
-src/i18n/sw.json                Swahili text
-src/types/index.ts              Shared types
-src/test/setup.ts               Test setup
-```
-
-## tests/
-
-```
-tests/
-  e2e/
-    fan-register.spec.ts     Fan registers a ticket
-    org-search-reveal.spec.ts Search, reveal, audit entry
-    org-export.spec.ts       Export with and without full numbers
-    broadcast-sync.spec.ts   Broadcast appears on fan view
-    a11y.spec.ts             axe checks on every route
-    offline.spec.ts          Register form works offline
-```
-
-Unit tests sit next to the code they test (`*.test.ts`).
-
-## .github/
-
-```
-.github/
-  workflows/ci.yml           Runs all checks on pull requests
-  pull_request_template.md   Checklist: docs updated, tests added, security reviewed
-```
-
-## Generated files
-
-`pnpm-lock.yaml`, `src/data/seed.json`, `.next/`, `coverage/`, `playwright-report/`. The first two are committed. The rest are ignored by Git.
-
-## Where tests go
-
-- Unit tests: next to the file, same name plus `.test.ts`.
-- Component tests: next to the component, `*.test.tsx`.
-- End to end: `tests/e2e/`.
-
-## Naming rules
-
-- Folders and files: `kebab-case`. React component files: `kebab-case.tsx`, component name in `PascalCase`.
-- Hooks start with `use`. Types and interfaces: `PascalCase`. Constants: `SCREAMING_SNAKE_CASE` only for true constants.
-- One main export per file. No `utils.ts` or `helpers.ts` dumping grounds. Name the file for what it does.
-- Env variables: `NEXT_PUBLIC_` prefix only for values safe in the browser.
-
-## Where shared or special files live
-
-| Thing | Location |
+| Path | Purpose |
 | --- | --- |
-| Shared types | `src/types/index.ts` |
-| Design tokens | `src/app/globals.css` (values documented in ui-tokens.md) |
-| UI text | `src/i18n/*.json` |
-| Fake data | `src/data/seed.json` |
-| Security headers | `next.config.ts` |
-| Not built in v1 (v2 only) | `prisma/schema.prisma`, `src/lib/auth.ts`. Do not create until v2 starts |
+| `.github/pull_request_template.md` | Pull request checklist. |
+| `.github/workflows/ci.yml` | Continuous integration workflow. |
+| `public/icons/icon-192.png` | PWA app icon. |
+| `public/icons/icon-512.png` | PWA app icon. |
+| `public/icons/icon-maskable-512.png` | PWA app icon. |
+| `public/manifest.webmanifest` | Manifest asset. |
+| `public/sw.js` | Offline cache and update notification service worker. |
+| `public/theme-init.js` | Restores saved theme and locale before first paint. |
+| `scripts/check-contrast.ts` | Checks UI token contrast. |
+| `scripts/check-docs.ts` | Verifies documentation links and exact file inventory. |
+| `scripts/generate-seed.ts` | Regenerates the committed fake data. |
+| `scripts/lint-copy.ts` | Checks UI copy. |
+| `src/app/admin/audit/page.tsx` | Admin audit route and interaction. |
+| `src/app/admin/layout.tsx` | Demo role guard and layout for admin. |
+| `src/app/admin/matches/page.tsx` | Admin matches route and interaction. |
+| `src/app/admin/more/page.tsx` | Admin more route and interaction. |
+| `src/app/admin/organizations/page.tsx` | Admin organizations route and interaction. |
+| `src/app/admin/page.tsx` | Admin route and interaction. |
+| `src/app/admin/retention/page.tsx` | Admin retention route and interaction. |
+| `src/app/admin/stadiums/page.tsx` | Admin stadiums route and interaction. |
+| `src/app/admin/users/page.tsx` | Admin users route and interaction. |
+| `src/app/demo/page.tsx` | Demo route and interaction. |
+| `src/app/globals.css` | Global styles and design tokens. |
+| `src/app/layout.tsx` | Root metadata, fonts, theme bootstrap and app shell. |
+| `src/app/messages/page.tsx` | Messages route and interaction. |
+| `src/app/offline/page.tsx` | Offline route and interaction. |
+| `src/app/org/audit/page.tsx` | Org audit route and interaction. |
+| `src/app/org/broadcasts/page.tsx` | Org broadcasts route and interaction. |
+| `src/app/org/fans/page.tsx` | Org fans route and interaction. |
+| `src/app/org/incidents/page.tsx` | Org incidents route and interaction. |
+| `src/app/org/layout.tsx` | Demo role guard and layout for org. |
+| `src/app/org/page.tsx` | Org route and interaction. |
+| `src/app/page.tsx` | Landing page and role entry. |
+| `src/app/register/page.tsx` | Register route and interaction. |
+| `src/app/settings/page.tsx` | Settings route and interaction. |
+| `src/app/tickets/page.tsx` | Tickets route and interaction. |
+| `src/components/admin/entity-manager.tsx` | Entity manager UI component. |
+| `src/components/fan/ticket-stub.tsx` | Ticket stub UI component. |
+| `src/components/org/bar-chart.tsx` | Bar chart UI component. |
+| `src/components/shell/app-provider.tsx` | Browser data, session, theme and language context. |
+| `src/components/shell/app-shell.tsx` | Navigation, role switcher, banners and PWA registration. |
+| `src/components/ui/confirm-dialog.tsx` | Confirm dialog UI component. |
+| `src/data/countries.ts` | Countries module. |
+| `src/data/seed.json` | Generated fake data loaded by the app. |
+| `src/data/seed.ts` | Deterministic fake-data generator. |
+| `src/features/admin/service.ts` | Admin domain service. |
+| `src/features/context.ts` | Shared authorization, filters and audit helpers. |
+| `src/features/organizer/service.ts` | Organizer domain service. |
+| `src/features/registration/service.ts` | Registration domain service. |
+| `src/features/service.test.ts` | Unit tests for domain services. |
+| `src/features/service.ts` | Composes the domain services. |
+| `src/features/session/service.ts` | Session domain service. |
+| `src/i18n/en.json` | EN translations. |
+| `src/i18n/sw.json` | SW translations. |
+| `src/lib/bus.ts` | Bus module. |
+| `src/lib/demo-state.test.ts` | Unit tests for locale, session, theme and event bus. |
+| `src/lib/i18n.ts` | I18n module. |
+| `src/lib/privacy.test.ts` | Unit tests for privacy helpers. |
+| `src/lib/privacy.ts` | Privacy helpers and CSV generation. |
+| `src/lib/session.ts` | Session module. |
+| `src/lib/store/local-store.test.ts` | Unit tests for storage failure and cross-tab lifecycle. |
+| `src/lib/store/local-store.ts` | Validated localStorage store with cross-tab updates. |
+| `src/lib/store/memory-store.ts` | In-memory store for tests. |
+| `src/lib/store/types.ts` | DataStore contract. |
+| `src/lib/theme.ts` | Theme module. |
+| `src/test/setup.ts` | Setup module. |
+| `src/types/index.ts` | Index module. |
+| `tests/e2e/a11y.spec.ts` | Accessibility checks for main routes. |
+| `tests/e2e/broadcast-sync.spec.ts` | Split-screen broadcast synchronization flow. |
+| `tests/e2e/fan-register.spec.ts` | Fan registration and ticket actions. |
+| `tests/e2e/offline.spec.ts` | Offline loading after caching. |
+| `tests/e2e/org-export.spec.ts` | Filtered and masked CSV export. |
+| `tests/e2e/org-search-reveal.spec.ts` | Organizer search, reveal and audit. |
+

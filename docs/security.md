@@ -1,6 +1,6 @@
 # Security
 
-Status: Draft 0.2. Last updated: 2026-11-30. System design: [architecture.md](architecture.md).
+Status: Implemented demo 0.3. Last updated: 2026-11-30. System design: [architecture.md](architecture.md).
 
 ## 0. Read this first
 
@@ -87,10 +87,10 @@ Rule: deny by default. A missing rule means no access. Exception: Unassigned row
 
 ## 5. Network exposure and remote access
 
-- Hosted as a static site on HTTPS only. HSTS enabled.
+- The Next.js app requires a server-capable host (Vercel is the deployment target). HTTPS is required; root `middleware.ts` sets HSTS on HTTPS requests.
 - No admin panel on a separate port or hidden URL. Admin is a role, not a place.
-- Security headers, set in `next.config.ts` or the hosting config {{TODO: confirm at P0-05 which works for the chosen hosting and output mode}}:
-  - `Content-Security-Policy`: `default-src 'self'`; script and style limited to self (and nonces if needed); `frame-ancestors 'self'` (needed for split-screen demo); `object-src 'none'`; `base-uri 'self'`
+- Root `middleware.ts` sets the security headers on application routes:
+  - `Content-Security-Policy`: `default-src 'self'`, `frame-ancestors 'self'`, `object-src 'none'`, `base-uri 'self'`. Scripts and styles currently allow inline content because the Next.js prerendered pages contain inline hydration code. This is a demo limitation; a nonce-based CSP and server authorization are required before real data.
   - `X-Content-Type-Options: nosniff`
   - `Referrer-Policy: strict-origin-when-cross-origin`
   - `Permissions-Policy`: camera, microphone, geolocation off

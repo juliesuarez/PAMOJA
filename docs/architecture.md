@@ -1,10 +1,10 @@
 # Architecture
 
-Status: Draft 0.2. Last updated: 2026-11-30. Security details live in [security.md](security.md).
+Status: Implemented demo 0.3. Last updated: 2026-11-30. Security details live in [security.md](security.md).
 
 ## 1. System diagram
 
-v1 has no server code. Everything runs in the browser. The data layer sits behind an interface, so a real database can replace it later by changing one folder.
+v1 uses the Next.js server for pages and root middleware security headers. All domain logic and fake data remain in the browser. The data layer sits behind an interface, so a real database can replace it later by changing one folder.
 
 ```mermaid
 flowchart TD
@@ -32,11 +32,11 @@ Dotted lines are v2 and are not built in v1.
 
 | Process | Where | Notes |
 | --- | --- | --- |
-| Next.js app (static output on Vercel) | Browser | Pages render on the client after load |
+| Next.js app and root middleware | Host | Serves pages and security headers; stores no fan data |
 | Service worker | Browser | Caches app shell, fonts, offline page |
 | Seed generation script | Developer machine | `pnpm seed:generate` writes `src/data/seed.json` |
 
-No API server, no database server, no background jobs in v1.
+No application API, database or background jobs in v1. `pnpm start` serves the production build.
 
 ## 3. Modules and what each owns
 
@@ -44,21 +44,21 @@ No API server, no database server, no background jobs in v1.
 | --- | --- | --- |
 | Pages | `src/app` | Routes, layouts, route guards |
 | UI components | `src/components` | Visual pieces. No business rules |
-| Features | `src/features/<name>` | Rules for one area: service, schema, hooks, tests |
+| Features | `src/features` | Registration, organizer, admin and session services, context and tests |
 | Data store | `src/lib/store` | `DataStore` interface, `LocalStore`, `MemoryStore` (tests) |
 | Session | `src/lib/session` | Demo login, current role |
 | Event bus | `src/lib/bus` | Cross-tab messages |
 | i18n | `src/lib/i18n` | Dictionaries, language choice |
 | Theme | `src/lib/theme` | System, Light, Dark choice and the before-paint script |
-| Export | `src/lib/export` | CSV builder, cell safety |
+| Export | `src/lib/privacy` | CSV builder and formula protection |
 | Privacy helpers | `src/lib/privacy` | Phone masking, ticket code normalizing, retention dates |
 | Types | `src/types` | Shared types |
 
-Features: `registration`, `search`, `reveal`, `export`, `broadcast`, `incident`, `audit`, `retention`, `admin`, `demo`.
+The service facade in `src/features/service.ts` composes registration, organizer, admin and session services. The deterministic generator in `src/data/seed.ts` produces `seed.json`, which the app loads and validates.
 
 ## 4. Internal communication
 
-- Components call hooks. Hooks call feature services. Services call the `DataStore`. Components never touch `localStorage` directly.
+- Components call feature services through `AppProvider`. Services call the `DataStore`. The provider handles demo session, theme and locale storage.
 - After a write, the store emits a `store:changed` event. Hooks subscribe (through `useSyncExternalStore`) and re-render.
 - The event bus carries the same events to other tabs and to the framed views in split-screen mode.
 - Services return a `Result` (`ok` or `error` with a code). They do not throw for expected failures.
@@ -79,11 +79,11 @@ Features: `registration`, `search`, `reveal`, `export`, `broadcast`, `incident`,
 **Broadcast**
 1. Organizer picks audience and message, confirms the count.
 2. `broadcast.send()` creates the broadcast, builds simulated deliveries, writes `broadcast.send`.
-3. Event `broadcast:sent` goes on the bus. A fan view for that match shows the message. Delivery states advance on timers.
+3. A `store:changed` event goes on the bus. A fan view for that match shows the message. Delivery states advance on timers.
 
 **Help request**
 1. Fan taps "I need help" and picks a reason.
-2. `incident.create()` adds an incident for the stadium. Event `incident:created`. Organizers see it live.
+2. The fan check-in service adds a help incident for the stadium. `store:changed` reaches organizer views.
 
 ## 6. State machines
 
@@ -142,36 +142,32 @@ Rules:
 - `checkIn` is `{ state: "safe" | "help", at }`.
 - Audit `meta` never holds a phone number or a full ticket code.
 
-Audit actions: `auth.login`, `auth.logout`, `registration.create`, `registration.delete`, `search.run`, `phone.reveal`, `export.create`, `broadcast.send`, `incident.update`, `admin.update`, `demo.reset`, `retention.purge`.
+Audit actions: `auth.login`, `auth.logout`, `registration.create`, `registration.delete`, `search.run`, `phone.reveal`, `export.create`, `broadcast.send`, `broadcast.advance`, `incident.create`, `incident.update`, `admin.update`, `admin.delete`, `demo.reset`, `retention.purge`.
 
 ## 8. API
 
 There is no HTTP API in v1. The internal service API is the contract.
 
-| Function | Who may call | Returns |
+| Service method | Who may call | Result |
 | --- | --- | --- |
-| `registration.register(input)` | any | `Result<Registration, RegisterError>` |
-| `registration.verifyDemoCode(id, code)` | owner | `Result<Registration>` |
-| `registration.listMine(ownerKey)` | owner | `Registration[]` |
-| `registration.delete(id)` | owner | `Result<void>` |
-| `registration.checkIn(id, state, reason?)` | owner | `Result<void>` |
-| `search.run(scope, query)` | org, admin | `MaskedRegistration[]` |
-| `reveal.phone(id, reason?)` | org (in scope) | `Result<string>` |
-| `export.build(scope, filters, options)` | org (in scope) | `Result<Blob>` |
-| `broadcast.send(input)` | org (in scope) | `Result<Broadcast>` |
-| `incident.create / update / list` | fan (create help), org, admin | `Result<Incident>` |
-| `audit.list(scope, filters)` | org (own org), admin | `AuditEntry[]` |
-| `admin.*` | admin | `Result<...>` |
-| `retention.simulatePurge()` | admin | `Result<number>` |
-| `demo.reset()` | admin | `Result<void>` |
+| `register(input)`, `verifyDemoCode(id, code, ownerKey)` | fan or visitor | Pending then active registration |
+| `listMine(ownerKey)`, `deleteRegistration(id, ownerKey)`, `checkIn(id, ownerKey, state, reason?)` | record owner | Own tickets, deletion, safe/help state |
+| `listVisible(actor, filters)`, `search(actor, query, filters)` | scoped organizer or admin | Masked registrations |
+| `revealPhone(actor, id, reason?)`, `exportCsv(actor, filters, options)` | scoped organizer or admin | Logged reveal or CSV; full numbers need export reason |
+| `sendBroadcast(actor, input)`, `advanceBroadcast(actor, id)`, `listBroadcasts(actor)` | owning organizer | Simulated broadcast and delivery state |
+| `listMessages(ownerKey)` | fan or device owner | Matching in-app deliveries |
+| `createIncident(actor, input)`, `updateIncident(actor, id, status, note?)`, `listIncidents(actor)` | scoped organizer; admin can list | Incident workflow |
+| `listAudit(actor, filters)` | own organization or admin | Audit entries |
+| `updateEntity(actor, collection, entity)`, `deleteEntity(actor, collection, id)`, `purge(actor)`, `reset(actor)` | admin | Demo administration and retention |
+| `recordAuth(actor, action)` | active demo role | Authentication audit |
 
-`RegisterError` codes: `invalid_ticket_format`, `ticket_already_registered`, `invalid_phone`, `consent_required`, `match_not_found`.
+Services return a `Result` for expected errors. The facade is `src/features/service.ts`; schemas and shared types are in `src/types` and local feature modules.
 
-Events on the bus: `store:changed {collection}`, `broadcast:sent {broadcastId, matchId}`, `incident:created {incidentId}`, `session:changed`.
+The bus publishes `store:changed` to other same-origin tabs and frames. Session changes use the browser storage event.
 
 Future v2 routes (not built): `POST /api/registrations`, `GET /api/org/registrations`, `POST /api/org/broadcasts`. They would wrap the same services.
 
-Shared types live in `src/types`. A service input type and its zod schema are defined together, so they cannot drift.
+Shared types live in `src/types`. Registration and organizer inputs are validated with zod at their service entry points.
 
 ## 9. Files on disk
 
@@ -180,10 +176,10 @@ Shared types live in `src/types`. A service input type and its zod schema are de
 | `src/data/seed.json` | Generated fake data (committed) |
 | `public/manifest.webmanifest` | PWA manifest |
 | `public/icons/*` | App icons (192, 512, maskable) |
-| `src/app/sw.ts` | Service worker source |
+| `public/sw.js` | Service worker source |
 | `src/i18n/en.json`, `src/i18n/sw.json` | UI text |
 
-Browser storage keys (all prefixed `pamoja:`): `data`, `session`, `deviceId`, `locale`, `theme`, `seedVersion`. If stored data fails schema validation, the app offers "Reset demo data".
+Browser storage keys (all prefixed `pamoja:`): `data`, `session`, `deviceId`, `locale`, `theme`. If stored data fails schema validation, the app offers "Reset demo data".
 
 ## 10. Performance budgets
 

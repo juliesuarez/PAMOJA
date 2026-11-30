@@ -65,7 +65,7 @@ Never use color alone. Every state has an icon and a word.
 | Codes | JetBrains Mono | 500, 600 | Ticket codes, phone numbers, counts, dates in tables |
 | Fallbacks | Display: `"Arial Narrow", system-ui, sans-serif`. Body: `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`. Codes: `ui-monospace, "Cascadia Mono", Consolas, monospace` | | Used while fonts load and if they fail |
 
-Tokens: `--font-display`, `--font-body`, `--font-mono`. All three are open-license Google Fonts. Load through `next/font` so they are self-hosted. WOFF2 only, Latin subset, `display: swap`. Swahili uses the Latin alphabet. {{TODO: confirm Archivo's width axis works through `next/font` at P0-03}}
+Tokens: `--font-display`, `--font-body`, `--font-mono`. All three are open-license Google Fonts. Load through `next/font` so they are self-hosted. WOFF2 only, Latin subset, `display: swap`. Swahili uses the Latin alphabet. Archivo loads the `wdth` axis through `next/font` (`axes: ["wdth"]`).
 
 | Token | Size | Line height | Use |
 | --- | --- | --- | --- |
