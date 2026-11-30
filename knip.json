@@ -1,0 +1,24 @@
+{
+  "entry": [
+    "src/app/**/*.{ts,tsx}",
+    "scripts/*.{ts,mjs}",
+    "playwright.config.ts",
+    "vitest.config.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "scripts/*.{ts,mjs}", "tests/**/*.{ts,tsx}"],
+  "ignore": ["src/test/setup.ts"],
+  "ignoreDependencies": [
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "tailwindcss",
+    "@tailwindcss/postcss",
+    "prettier",
+    "eslint",
+    "eslint-config-next",
+    "eslint-plugin-sonarjs",
+    "husky",
+    "lint-staged",
+    "jscpd"
+  ]
+}
