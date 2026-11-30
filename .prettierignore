@@ -1,0 +1,12 @@
+.next/
+coverage/
+playwright-report/
+test-results/
+node_modules/
+docs/
+index.html
+prototype/
+pnpm-lock.yaml
+src/data/seed.json
+public/icons/
+CODEX-REVIEW.md

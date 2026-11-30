@@ -1,0 +1,5 @@
+{
+  "threshold": 3,
+  "minTokens": 50,
+  "ignore": ["**/*.test.ts", "**/*.test.tsx", "**/seed.json"]
+}
